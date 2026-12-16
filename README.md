@@ -1,0 +1,39 @@
+# RideHighlights — local comparison
+
+Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
+
+## Watch first, then choose
+
+1. `dive-test/out/runs/run-20261216-235225/Dive Clip.mp4`: unfiltered Dive Clip highlights from five 12 s excerpts (opening, earlier traffic candidate, midpoint, earlier stop candidate, closing). These are a smoke test, **not** a full-day scan or a representative quality benchmark. `Dive Clip.csv` maps back to the original.
+2. `round2/Review.html`: 42 custom CLIP proposals from the full ride. K keep, X reject, N next, I/O trim. Export before closing. `round2/First pass.mp4` plays all 42 in chronological order. Open the original `20260731_140519_210825.h265.mp4` with LosslessCut for CSV import. The July 31 source and review UI are fixed for this experiment.
+3. `trial/Review.html`: original 18, unchanged. [Archived initial test](notes/first-trial.md).
+
+Round 2 uses the cached DirectML index, **not** Qwen. Opening and closing are the first and last 12 seconds, not necessarily the exact departure or arrival. Five restart guesses use a change in similarity of successive frames plus a visual query. Passing a vehicle and riding under a bridge have separate queries. Quotas guarantee suggestions, not accurate event labels. The pre-screen gate in the browser is not a VLM result. Check for false positives, especially static footage and bends. Mark a few missed events by source time before changing models again.
+
+## Measured result · 2026-12-16
+
+Dive Clip + Qwen used the RX 6700 XT over Vulkan (29/29 model layers on GPU). It took 214.2 s for 60 s of input: 15 coarse + 25 fine calls. Four fine responses were invalid JSON at a 256-token cap. All seven retained clips got the same 9/10 and 0.95 confidence, including one described as not a highlight. This is too slow and too weak at ranking to justify running across the day unchanged. Test a stronger model on a shortlist only if its picks look useful. Round 2: 42/42 12 s previews validated, 8:24 total. GPX: 10,255 points, 10,176 retained, 57 continuous runs; no assumed clock alignment.
+
+## Repeat locally in PowerShell
+
+Use the checked-out [Dive Clip v0.36.0](https://github.com/tiwu/dive-clip-tui/tree/97f60a18ccd0ed6a605f053c5f3bf63a6e059509) unmodified. We use its CLI scan, not its interactive terminal UI. `dive_trial.py` starts portable Ollama 0.40.22 (CPU/Vulkan build files, no CUDA) on loopback 11437, cloud disabled, Qwen3-VL 2B Instruct Q4_K_M. Model blobs verified against registry digests. No autostart. Logs under `runtime` and `dive-test`; `dive-test/local.yaml` is regenerated for each run. `dive_export.py` simply orders the tool's rendered clips and maps timestamps, without filtering or rescoring. Keep the same five excerpts in `dive-test/input` for comparison.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 dive_trial.py
+.\.venv\Scripts\python.exe dive_export.py
+# Regenerate the separate full-day review using trial/index.npz:
+.\.vision\Scripts\python.exe shortlist.py
+.\.venv\Scripts\python.exe -X utf8 review.py
+```
+
+## Optional GPS — no automatic match from date alone
+
+`python gpx_pair.py` inspects the July 31 track; `--video` and `--track` override. No unique same-day track: skip or specify one manually. Original GPX is read only. Check `telemetry/<video stem>/summary.json` and `clean-speeds.csv`. Reject invalid coordinates, times going backwards, isolated jumps and short fragments. Break at track boundaries, gaps over 15 s and impossible edges (`--max-kmh 250`), then take a five-sample local median of distance-derived speeds. Plausible noise can remain. These are not calibrated speed measurements.
+
+The TS list has 71 source starts, including 7 intervals longer than 310 s. It is not a list of clip durations. The last timestamp in the merged filename is the last TS start. Never map the whole MP4 using one offset. For future merges save the actual cumulative video in/out times per TS along with the original local timestamps, timezone and one GPS sync cue.
+
+For verified parts, create an ignored JSON file under `telemetry/` with `source` (exact MP4 filename), `track` (exact GPX filename), and `spans`: an array of `[video_start_seconds, video_end_seconds, "ISO start with zone", "ISO end with zone"]`. Match two observations within each continuous section; split across every recording pause. Run `python gpx_pair.py --anchors telemetry/anchors.json`. This writes `paired.csv` only for checked spans. It does not inject speeds into Dive Clip or change the review list. Run `python -m unittest discover -s tests` for spike and gap tests.
+
+## Horizon correction
+
+Use an editor's rotation and crop on selected clips first (e.g. Shotcut Size, Position & Rotate). Calibrate on straight, level sections against vertical posts, not a banked corner. A fixed helmet offset and natural lean are different. For changing tilt use keyframes; compare against an uncorrected shot before batch processing. No rotation is baked into the index or review clips.

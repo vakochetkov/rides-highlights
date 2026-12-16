@@ -1,0 +1,12 @@
+# Local experiment: opt in only scripts and hand-written notes, never footage, credentials, telemetry or models.
+/*
+!/.gitignore
+!/*.py
+!/*.template.html
+!/README.md
+!/notes/
+/notes/*
+!/notes/*.md
+!/tests/
+/tests/*
+!/tests/*.py
