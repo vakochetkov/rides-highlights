@@ -2,7 +2,14 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
-## Watch first, then choose
+## July 31 · current review and equal-input test
+
+- Open `library/Review.html` for all rounds together. 83 proposals become **70 non-overlapping ranges, 14:40** after merging touching/overlapping ranges without losing any part of an earlier pick. `library/Full selection.mp4` is the watch-through. `library/All rides.csv` is the unfiltered list for the original July 31 MP4, not the reel. No other day is included.
+- The touring filter has 30 ranges, including 5 Views, 5 Bends, 5 Nature, 6 Dirt, 3 Overpass, 4 church candidates and 2 other POIs. The page also links to the rider-confirmed `round3/Church approach.mp4` (44 s). Other church guesses are not confirmed. The `Only in round 1` filter shows 5 ranges that would disappear entirely if the first pass were dropped. `library/ranges.json` retains every original label, pass and time.
+- K keep, X reject, N next, I/O trim. Save progress to JSON, restore from JSON, or export only kept ranges to LosslessCut CSV. Existing votes in the three older pages stay there, not imported or overwritten. Regenerate with `python library.py` or `python library.py --page-only` for UI-only edits.
+- Open `comparison/Compare.html` for a randomized A/B test using **one continuous 180 s input**. Watch first, then reveal titles, timestamps and the link to the unfiltered Dive Clip result. [Protocol, outcome and GPS alignment](notes/equal-input.md).
+
+## Earlier outputs
 
 1. `dive-test/out/runs/run-20261216-235225/Dive Clip.mp4`: unfiltered Dive Clip highlights from five 12 s excerpts (opening, earlier traffic candidate, midpoint, earlier stop candidate, closing). These are a smoke test, **not** a full-day scan or a representative quality benchmark. `Dive Clip.csv` maps back to the original.
 2. `round2/Review.html`: 42 custom CLIP proposals from the full ride. K keep, X reject, N next, I/O trim. Export before closing. `round2/First pass.mp4` plays all 42 in chronological order. Open the original `20260731_140519_210825.h265.mp4` with LosslessCut for CSV import. The July 31 source and review UI are fixed for this experiment.
@@ -12,7 +19,7 @@ Round 2 uses the cached DirectML index, **not** Qwen. Opening and closing are th
 
 ## Round 3 · 2026-12-17 · missed moments
 
-`round3/Review.html` and `round3/Touring extras.mp4` (4:36) contain **23 additional RideHighlights suggestions**. They do not replace or overlap the earlier 42. Only the 35-second upstream experiment above is Dive Clip. The earlier reel keeps its bridges/overpasses. All 65 ranges together total 13 minutes before selection.
+`round3/Review.html` and `round3/Touring extras.mp4` (4:36) contain **23 additional RideHighlights suggestions**. They do not replace or overlap the earlier 42. Neither full-day reel is Dive Clip; the two upstream tests are separate. The earlier reel keeps its bridges/overpasses. All 65 ranges together total 13 minutes before selection.
 
 - Traffic: [OpenCV Zoo YOLOX](https://huggingface.co/opencv/object_detection_yolox) on 4,258 full-width keyframes using ONNX Runtime DirectML, plus 6 fps sparse optical flow around 80 selected 18 s windows. The latter fits scale separately from translation and roll. Low expansion followed by a rise near detected traffic lights suggests starts. Changes also reflect turns, nearby moving vehicles, camera tilt and road geometry; do not read these labels as measured acceleration, emergency braking or a confirmed pass. A large vehicle near the side of a frame is not a clearance measurement. Short incidents between samples may still be missed.
 - Touring: full-width CLIP search plus a small local Ollama/Qwen cross-check for church candidates. The 44 s original-resolution `round3/Church approach.mp4` covers 02:09:06–02:09:50. Two frames here prompted church matches; check by eye before assuming it is the requested one. Other POIs are visual search candidates only.
@@ -38,11 +45,11 @@ Use the checked-out [Dive Clip v0.36.0](https://github.com/tiwu/dive-clip-tui/tr
 
 ## Optional GPS — no automatic match from date alone
 
-`python gpx_pair.py` inspects the July 31 track; `--video` and `--track` override. No unique same-day track: skip or specify one manually. Original GPX is read only. Check `telemetry/<video stem>/summary.json` and `clean-speeds.csv`. Reject invalid coordinates, times going backwards, isolated jumps and short fragments. Break at track boundaries, gaps over 15 s and impossible edges (`--max-kmh 250`), then take a five-sample local median of distance-derived speeds. Plausible noise can remain. These are not calibrated speed measurements.
+`python gpx_pair.py` inspects the July 31 track; `--video` and `--track` override. No unique same-day track: skip or specify one manually. Original GPX is read only. Check `telemetry/<video stem>/summary.json` and `clean-speeds.csv`. Reject invalid coordinates, times going backwards, isolated jumps and short fragments. Break at track boundaries, gaps over 15 s and impossible edges (`--max-kmh 250`). A stricter motion pass now breaks again at delayed fixes, static edges and velocity discontinuities before taking a five-sample local median of distance-derived speeds. Plausible noise can remain. These are not calibrated speed measurements.
 
 The TS list has 71 source starts, including 7 intervals longer than 310 s. It is not a list of clip durations. The last timestamp in the merged filename is the last TS start. Never map the whole MP4 using one offset. For future merges save the actual cumulative video in/out times per TS along with the original local timestamps, timezone and one GPS sync cue.
 
-For verified parts, create an ignored JSON file under `telemetry/` with `source` (exact MP4 filename), `track` (exact GPX filename), and `spans`: an array of `[video_start_seconds, video_end_seconds, "ISO start with zone", "ISO end with zone"]`. Match two observations within each continuous section; split across every recording pause. Run `python gpx_pair.py --anchors telemetry/anchors.json`. This writes `paired.csv` only for checked spans. It does not inject speeds into Dive Clip or change the review list. Run `python -m unittest discover -s tests` for spike and gap tests.
+For verified parts, create an ignored JSON file under `telemetry/` with `source` (exact MP4 filename), `track` (exact GPX filename), and `spans`: an array of `[video_start_seconds, video_end_seconds, "ISO start with zone", "ISO end with zone"]`. Match two observations within each continuous section; split across every recording pause. Run `python gpx_pair.py --anchors telemetry/anchors.json`. This writes `paired.csv` only for checked spans. It does not inject speeds into Dive Clip or change the review list. For all tests use `.vision/Scripts/python.exe -m unittest discover -s tests -v`.
 
 ## Horizon correction
 

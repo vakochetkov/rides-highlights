@@ -3,14 +3,14 @@ import csv,json,subprocess as sp,sys
 from pathlib import Path
 
 base=Path(__file__).resolve().parent/'dive-test'
-def export(run):
-    anchors=json.loads((base/'anchors.json').read_text())
+def export(run,anchors=None,duration=12):
+    if anchors is None:anchors=json.loads((base/'anchors.json').read_text())
     detections=json.loads((run/'detections_refined.json').read_text(encoding='utf8'))['detections']
     items=[]
     for det in detections:
         offset=anchors[Path(det['file_name']).stem]
         a,b=det['start_time'],det['end_time']
-        if not 0<=a<b<=12.05: raise ValueError((a,b))
+        if not 0<=a<b<=duration+.05: raise ValueError((a,b))
         pattern=f"{det['clip_id']}_{a:.1f}s-{b:.1f}s_*.mp4"
         hits=list((run/'highlights').glob(pattern))
         if len(hits)!=1: raise ValueError((pattern,len(hits)))

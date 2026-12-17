@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ride · A/B</title>
+<style>body{background:#101717;color:#edf3ef;font:16px/1.5 system-ui;max-width:1250px;margin:auto;padding:20px}h1{font-size:26px}p,small{color:#acc3bf}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}video{width:100%;background:black;aspect-ratio:16/9;border-radius:9px}a,summary{color:#ffcf83;cursor:pointer}button{background:#baf0ca;color:#143521;padding:9px 15px;border:none;border-radius:6px;font:inherit;cursor:pointer}details{margin:14px 0}section{min-width:0}h2{font-size:19px}@media(max-width:850px){main{display:block}}</style>
+<h1>Same road · two selections</h1><p>31 July · 02:07:30–02:10:30 in the original. Each side gets up to 12 seconds per minute. Compare what you’d actually keep. <a href="input/ride.mp4">Watch the continuous input (3:00)</a></p>
+<main><section><h2>A</h2><video id="a" controls playsinline preload="metadata"></video></section><section><h2>B</h2><video id="b" controls playsinline preload="metadata"></video></section></main>
+<p><button id="both">Play both from the start</button> <small>Muted for simultaneous playback. Use individual controls to unmute.</small></p>
+<details><summary>Reveal selectors and original timestamps</summary><div id="report"></div><a href="NATIVE_PATH">Play all original Dive Clip detections, before the equal-length edit</a></details>
+<p>The same editing rule is applied after scoring. Highest score in each minute wins; ties go to the detection closest to the middle, then the earlier one. This is not the native cut from either tool. Scores and labels aren’t directly comparable. This particular stretch was chosen because earlier passes found scenery and a possible church here.</p>
+<script>
+const runs=/*RESULTS*/, $=id=>document.getElementById(id),stamp=t=>new Date(t*1000).toISOString().slice(11,23);
+if(Math.random()<.5)runs.reverse();
+runs.forEach(({name,picks,start},i)=>{const key='ab'[i];$(key).src=name+'.mp4';const h=document.createElement('h2');h.textContent=key.toUpperCase()+' · '+name;$('report').append(h);for(const r of picks){const p=document.createElement('p');p.textContent=`${stamp(start+r.start)} – ${stamp(start+r.end)} · ${r.label} · ${r.score.toFixed(2)}`;$('report').append(p)}});
+$('both').onclick=()=>{for(const v of [$('a'),$('b')]){v.muted=true;v.currentTime=0;v.play()}};
+</script></html>

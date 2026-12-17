@@ -55,6 +55,31 @@ def clean(path, max_kmh=250):
         flush()
     return tracks,counts
 
+def reliable(tracks,counts,max_dt=3):
+    """Conservative second pass before synchronization. Drop stale and catch-up edges,
+    rather than interpolating across them or calling them hard braking."""
+    accepted=[]
+    for points in tracks:
+        dt=[b[0]-a[0] for a,b in zip(points,points[1:])]
+        rate=[distance(a,b)/seconds for a,b,seconds in zip(points,points[1:],dt)]
+        bad=set()
+        for i,(seconds,v) in enumerate(zip(dt,rate)):
+            if seconds>max_dt:
+                counts['late_edges']+=1;bad.add(i)
+            if v<.25:
+                # An unchanged location might be a real stop. It cannot support motion sync.
+                counts['static_edges']+=1;bad.add(i)
+                if i+1<len(rate) and rate[i+1]>8:bad.add(i+1)
+            if i and abs(rate[i-1]-v)>10*(dt[i-1]+seconds)/2:
+                counts['velocity_discontinuities']+=1;bad.update((i-1,i))
+        start=0
+        for i in sorted(bad)+[len(rate)]:
+            group=points[start:i+1]
+            if len(group)>=5:accepted.append(group)
+            start=i+1
+    counts['reliable_fixes']=sum(map(len,accepted))
+    return accepted
+
 def speeds(tracks):
     # Distance-derived median; ignore vendor speed fields. No interpolation across segments.
     for k,points in enumerate(tracks):
@@ -83,6 +108,7 @@ def main():
     if len(files)!=1:
         print('No unique same-day track. Skip GPS or explicitly select --track (including adjacent dates).');return
     tracks,counts=clean(files[0],args.max_kmh)
+    tracks=reliable(tracks,counts)
     if not tracks:raise ValueError('No usable continuous runs')
     out=ROOT/'telemetry'/args.video.stem;out.mkdir(parents=True,exist_ok=True)
     summary={'track':files[0].name,'counts':dict(counts),'segments':len(tracks),'first_utc':iso(tracks[0][0][0]),'last_utc':iso(tracks[-1][-1][0]),'max_kmh_filter':args.max_kmh}
