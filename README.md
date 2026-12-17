@@ -2,7 +2,12 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
-## July 31 · current review and equal-input test
+## July 31 · riding-hour comparison and acceleration review
+
+- `hour/Compare.html` — blind comparison of RideHighlights with **two actual Butterfly runs** on the same hour of mostly moving footage. No GPS was supplied to any of these three selectors. Click the numbered shots, mark keepers and save each desired CSV before reloading. [Method, timings and alternatives](notes/riding-hour.md).
+- `launches/Review.html` — seven separate low-speed acceleration suggestions across the whole day. Optional trace, estimated speed and speed history stay inside the local page; no tiles, uploads or burn-in. `launches/Rolling pulls.mp4` is a plain video reel and `launches/Rolling pulls.csv` imports against the original. No claim of timed zero-to-100 performance. Not added automatically to earlier proposals.
+
+## July 31 · cumulative review and initial equal-input test
 
 - Open `library/Review.html` for all rounds together. 83 proposals become **70 non-overlapping ranges, 14:40** after merging touching/overlapping ranges without losing any part of an earlier pick. `library/Full selection.mp4` is the watch-through. `library/All rides.csv` is the unfiltered list for the original July 31 MP4, not the reel. No other day is included.
 - The touring filter has 30 ranges, including 5 Views, 5 Bends, 5 Nature, 6 Dirt, 3 Overpass, 4 church candidates and 2 other POIs. The page also links to the rider-confirmed `round3/Church approach.mp4` (44 s). Other church guesses are not confirmed. The `Only in round 1` filter shows 5 ranges that would disappear entirely if the first pass were dropped. `library/ranges.json` retains every original label, pass and time.
