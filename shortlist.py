@@ -64,14 +64,14 @@ def rank():
         csv.writer(f).writerows((r['start'],r['end'],r['query']+' candidate') for r in rows)
     return rows
 
-def proxies(rows):
-    folder=OUT/'previews';folder.mkdir(exist_ok=True)
+def proxies(rows, out=OUT, reel='First pass.mp4'):
+    folder=out/'previews';folder.mkdir(exist_ok=True)
     for r in rows:
         p=folder/r['file'];print(r['clock'],r['query'],flush=True)
         if p.exists(): continue
         tmp=p.with_suffix('.tmp.mp4')
         sp.run(['ffmpeg','-y','-nostdin','-v','error','-ss',str(r['start']),'-i',str(SOURCE),'-t','12','-map','0:v:0','-map','0:a:0','-vf','scale=854:480:flags=fast_bilinear,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','21','-c:a','aac','-b:a','96k','-movflags','+faststart',str(tmp)],check=True)
         tmp.replace(p)
-    (OUT/'concat.txt').write_text(''.join("file 'previews/"+r['file']+"'\n" for r in rows))
-    sp.run(['ffmpeg','-v','error','-nostdin','-y','-f','concat','-i',str(OUT/'concat.txt'),'-c','copy','-movflags','+faststart',str(OUT/'First pass.mp4')],check=True)
+    (out/'concat.txt').write_text(''.join("file 'previews/"+r['file']+"'\n" for r in rows))
+    sp.run(['ffmpeg','-v','error','-nostdin','-y','-f','concat','-i',str(out/'concat.txt'),'-c','copy','-movflags','+faststart',str(out/reel)],check=True)
 if __name__=='__main__':proxies(rank())

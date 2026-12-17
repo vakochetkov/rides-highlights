@@ -1,20 +1,38 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>31 July · Novatek ride review</title>
 <style>
 *{box-sizing:border-box}body{background:#101616;color:#e4efef;font:16px/1.5 system-ui;max-width:1320px;margin:auto;padding:22px}h1{font:600 28px system-ui;letter-spacing:-1px;margin:0}header,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}header{justify-content:space-between}.muted,small{color:#a0b5b6}article{display:grid;grid-template-columns:2.4fr 1fr;gap:18px}video{background:black;width:100%;aspect-ratio:16/9;display:block;border-radius:10px}button{cursor:pointer;background:#233132;color:inherit;border:1px solid #395051;padding:10px 13px;border-radius:7px;font:inherit}button:hover,.active{border-color:#f1bd67;color:#f1bd67}.yes{background:#b7edc7;color:#10251a}.no{color:#f6ae99}nav{max-height:74vh;overflow:auto}nav button{display:flex;width:100%;margin-bottom:5px;justify-content:space-between;gap:5px;font-size:15px;font-variant-numeric:tabular-nums}strong{color:#f1bd67}small{display:block}#result{color:#b7edc7}#title{font-size:19px} @media(max-width:780px){article{display:block}nav{max-height:40vh;margin-top:15px}}
-</style><header><div><h1>Novatek / 31 July 2026</h1><small>Local review · visual matches, not verified events</small></div><div class="bar"><span id="result"></span><button id="save" class="yes">Export kept CSV</button></div></header>
+</style><header><div><h1>Novatek / 31 July 2026</h1><small id="method">RideHighlights · candidate suggestions, not verified events</small></div><div class="bar"><span id="result"></span><button id="save" class="yes">Export kept CSV</button></div></header>
 <article><section><video id="v" controls playsinline preload="metadata"></video><div class="bar"><strong id="title"></strong><span id="details" class="muted"></span></div><div class="bar"><button id="back">←</button><button class="yes" id="keep">K · Keep</button><button class="no" id="reject">X · Reject</button><button id="clear">Reset</button><button id="next">N · Next →</button></div>
 <div class="bar"><button id="markin">I · In</button><button id="markout">O · Out</button><span id="trim"></span></div>
-<small>Watch the 12-second preview. Optional: set In/Out while paused. Keep or Reject advances. Export before closing; browser storage is best effort. “Gate” = Dive Clip technical pre-screen only.</small><p>Import the exported CSV in LosslessCut with the <b>original</b> file open:</p><code>20260731_140519_210825.h265.mp4</code></section><nav id="list"></nav></article>
+<small>12 s previews · I/O to trim · K or X advances. Export before closing. These are search matches, not proof of speed, braking or clearance.</small>
+<details><summary>Optional beat timing · constant tempo, 4/4</summary><div class="bar"><label>Track BPM <input id="bpm" type="number" min="40" max="240" step="any" placeholder="120" style="width:6em"></label><button id="beats">Export whole bars CSV</button></div><small id="hint">Centers each kept range on a whole number of bars, trimming both ends. Align the first cut to a downbeat in your editor. No audio mixing. Regular export keeps your trims exactly.</small></details><p>Import the exported CSV in LosslessCut with the <b>original</b> file open:</p><code>20260731_140519_210825.h265.mp4</code></section><nav id="list"></nav></article>
 <script>
-const rows=/*ROWS*/, el=id=>document.getElementById(id),v=el('v'),storage='novatek-july31-v1';let i=0,mem={};try{mem=JSON.parse(localStorage.getItem(storage)||'{}')}catch{}
+const rows=/*ROWS*/, el=id=>document.getElementById(id),v=el('v'),extra=!!rows[0].why,storage=extra?'novatek-july31-extras':'novatek-july31-v1';el('method').textContent=extra?'RideHighlights · additional traffic and touring candidates · not Dive Clip':'RideHighlights · custom CLIP selection · Dive Clip only checked technical quality';let i=0,mem={};try{mem=JSON.parse(localStorage.getItem(storage)||'{}')}catch{}
 const state=r=>mem[r.file]??={vote:0,a:0,b:12};
 function clock(n){return new Date(n*1000).toISOString().slice(11,23)}
-function update(){const r=rows[i],s=state(r);el('title').textContent=`${i+1}/${rows.length} · ${r.query} #${r.rank}`;el('details').textContent=`Gate: ${r.gate}${r.audio?' · audio peak':''}`;el('trim').textContent=`${clock(r.start+s.a)} → ${clock(r.start+s.b)}`;
-let count=0,total=0;el('list').replaceChildren();rows.forEach((row,j)=>{const b=document.createElement('button'),m=state(row);if(m.vote===1){count++;total+=m.b-m.a}b.innerHTML=`<span>${row.clock}</span><span>${row.query}</span><span>${m.vote===1?'✓':m.vote===-1?'✕':'·'}</span>`;if(i===j)b.className='active';b.onclick=()=>show(j,true);el('list').append(b)});el('result').textContent=`${count} kept · ${total.toFixed(1)} s`;el('save').disabled=!count;try{localStorage.setItem(storage,JSON.stringify(mem))}catch{}}
+function update(){const r=rows[i],s=state(r);el('title').textContent=`${i+1}/${rows.length} · ${r.query} #${r.rank}`;el('details').textContent=r.why||`Technical gate: ${r.gate}${r.audio?' · audio peak':''}`;el('trim').textContent=`${clock(r.start+s.a)} → ${clock(r.start+s.b)}`;
+let count=0,total=0;el('list').replaceChildren();rows.forEach((row,j)=>{const b=document.createElement('button'),m=state(row);if(m.vote===1){count++;total+=m.b-m.a}b.innerHTML=`<span>${row.clock}</span><span>${row.query}</span><span>${m.vote===1?'✓':m.vote===-1?'✕':'·'}</span>`;if(i===j)b.className='active';b.onclick=()=>show(j,true);el('list').append(b)});el('result').textContent=`${count} kept · ${total.toFixed(1)} s`;el('save').disabled=el('beats').disabled=!count;try{localStorage.setItem(storage,JSON.stringify(mem))}catch{}}
 function show(j,play=false){i=Math.max(0,Math.min(j,rows.length-1));v.src='previews/'+rows[i].file;update();el('list').children[i].scrollIntoView({block:'nearest'});if(play)v.play().catch(()=>{})}
 function vote(n){state(rows[i]).vote=n;if(i+1<rows.length)show(i+1,true);else{v.pause();update()}}
 const keys={k:'keep',x:'reject',n:'next',ArrowRight:'next',ArrowLeft:'back',i:'markin',o:'markout'};document.onkeydown=e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&keys[e.key]){e.preventDefault();el(keys[e.key]).click()}};
 el('keep').onclick=()=>vote(1);el('reject').onclick=()=>vote(-1);el('back').onclick=()=>show(i-1,true);el('next').onclick=()=>show(i+1,true);el('clear').onclick=()=>{delete mem[rows[i].file];update()};
 el('markin').onclick=()=>{let s=state(rows[i]);if(v.currentTime<s.b-.1)s.a=v.currentTime;update()};el('markout').onclick=()=>{let s=state(rows[i]);if(v.currentTime>s.a+.1)s.b=Math.min(v.currentTime,12);update()};
-el('save').onclick=()=>{let csv=rows.filter(r=>state(r).vote===1).map(r=>[(r.start+state(r).a).toFixed(3),(r.start+state(r).b).toFixed(3),r.query+' candidate'].join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='20260731-kept.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};show(0);
+function download(bpm){
+ const lines=[];let bars=0;
+ for(const r of rows.filter(r=>state(r).vote===1)){
+  const s=state(r);let start=r.start+s.a,end=r.start+s.b;
+  if(bpm){
+   const bar=240/bpm,n=Math.floor((end-start+1e-7)/bar);
+   if(!n){el('hint').textContent=`${r.clock} is shorter than one bar. Extend it or use regular export.`;return}
+   const ms=Math.round((bars+n)*bar*1000)-Math.round(bars*bar*1000);bars+=n;
+   const lo=Math.ceil(start*1000-1e-6),hi=Math.floor(end*1000+1e-6)-ms;
+   if(hi<lo){el('hint').textContent='A trim is too tight for millisecond rounding. Extend by a frame.';return}
+   start=Math.min(hi,Math.max(lo,Math.round(((start+end)*1000-ms)/2)))/1000;end=start+ms/1000;
+  }
+  lines.push([start.toFixed(3),end.toFixed(3),r.query+' candidate'].join(','));
+ }
+ if(bpm)el('hint').textContent=`${bars} bars at ${bpm} BPM. Align the first cut to a downbeat. Use frame-accurate edits, not keyframe snapping.`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='20260731-'+(extra?'extras-':'')+(bpm?bpm+'bpm':'kept')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+el('save').onclick=()=>download(0);el('beats').onclick=()=>{const bpm=Number(el('bpm').value);if(bpm>=40&&bpm<=240)download(bpm);else el('hint').textContent='Enter a known tempo between 40 and 240 BPM.'};show(0);
 </script></html>
