@@ -2,12 +2,11 @@
 <style>*{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:24px auto;max-width:1380px;background:#101717;color:#e3f3ed;padding:0 20px}h1,h2{margin:8px 0}h1{font-size:26px}p,small{color:#acc3bf}a,summary{cursor:pointer;color:#ffcf83}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}section{min-width:0}video{width:100%;background:black;aspect-ratio:16/9;border-radius:9px}button{border:1px solid #46675e;border-radius:7px;padding:8px 13px;font:inherit;background:#1c2a2b;color:inherit;cursor:pointer}button:hover,.chosen{background:#baf0ca;color:#143521}nav{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}button.now{outline:2px solid #ffcf83}details{margin-top:22px}#key p{margin:6px 0}@media(max-width:950px){main{grid-template-columns:1fr}}</style>
 <h1>31 July · the riding hour</h1>
 <p>03:30:00–04:30:00 in the original. Same input, same number of 12-second cuts. <a href="input/ride.mp4">Watch the hour</a> · <a href="../launches/Review.html">Separate acceleration review</a></p>
-<p>Play a reel or click a number to jump. Click Keep to mark the current shot. Compare how many you would actually use before revealing the tools. Reloading resets the votes and reshuffles the order.</p>
+<p>Play a reel or click a number to jump. Click Keep to mark the current shot. Compare how many you would actually use before revealing the tools. Reloading resets the votes. A–C are now fixed to match the <a href="../discovery/Review.html">expanded A–G comparison</a>.</p>
 <main id="reels"></main><details><summary>Reveal tools, selection times and full-day CSVs</summary><div id="key"></div></details>
 <p>These are independent selections, not matching shots. The two Butterfly runs use the upstream bike preset: classic CV without CLIP, and an adapted DirectML CLIP scorer. RideHighlights uses a fresh visual pass. No selector saw the GPX. Use the original full-day video with the CSVs.</p>
 <script>
 const data=/*DATA*/;
-for(let i=data.runs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[data.runs[i],data.runs[j]]=[data.runs[j],data.runs[i]]}
 const videos=[],clock=t=>new Date(t*1000).toISOString().slice(11,19);
 function el(tag,parent,title=''){const node=document.createElement(tag);node.textContent=title;parent.append(node);return node}
 for(const [index,run] of data.runs.entries()){

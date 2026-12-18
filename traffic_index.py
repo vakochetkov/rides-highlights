@@ -7,7 +7,7 @@ from index_ride import ROOT, SOURCE, session, norm
 OUT=ROOT/'round3'
 YOLO_SHA='c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063'
 
-def detector():
+def detector(classes=(2,3,5,7,9)):
     if hashlib.sha256((ROOT/'models/yolox.onnx').read_bytes()).hexdigest()!=YOLO_SHA:
         raise ValueError('Expected OpenCV Zoo YOLOX November 2022 FP32 weights')
     net=session('yolox.onnx',True)
@@ -21,7 +21,7 @@ def detector():
         pred=net.run(None,{'images':canvas})[0][0]
         ix=np.where(pred[:,4]>.15)[0]; p=pred[ix];g=grid[ix]
         ids=np.argmax(p[:,5:],axis=1);scores=p[:,4]*np.max(p[:,5:],axis=1)
-        mask=np.isin(ids,[2,3,5,7,9]) & (scores>.15)
+        mask=np.isin(ids,classes) & (scores>.15)
         if not mask.any():return []
         p,g,ids,scores=p[mask],g[mask],ids[mask],scores[mask]
         wh=np.exp(p[:,2:4])*g[:,2:3]; xy=(p[:,:2]+g[:,:2])*g[:,2:3]-wh/2

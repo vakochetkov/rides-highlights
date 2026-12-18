@@ -2,10 +2,16 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
+## Start here · July 31 specialist review
+
+- Open `discovery/Review.html`. It starts on 24 additional candidates (eight scenic turns, eight possible passes, eight possible rider interactions). **Near a pull** puts five nearby finds alongside the seven acceleration clips. Use K/X/N and I/O to vote and trim. Export the kept ranges as a LosslessCut CSV for the original video. Votes from earlier pages are separate.
+- `discovery/Discoveries.mp4` (7:28) is the new full-day supplement. `discovery/Original three.mp4` (4:46) merges the previous three comparison reels; `discovery/Joined hour.mp4` (10:05) merges all seven methods on that same hour. Each has a matching full-day CSV. No GPX widgets, maps or speech claims.
+- [Specialist trials, timing caveats, dependencies and exact rebuild steps](notes/specialists.md). A–G labels are stable going forward. The original A–C order changed on every load and was not recorded.
+
 ## July 31 · riding-hour comparison and acceleration review
 
 - `hour/Compare.html` — blind comparison of RideHighlights with **two actual Butterfly runs** on the same hour of mostly moving footage. No GPS was supplied to any of these three selectors. Click the numbered shots, mark keepers and save each desired CSV before reloading. [Method, timings and alternatives](notes/riding-hour.md).
-- `launches/Review.html` — seven separate low-speed acceleration suggestions across the whole day. Optional trace, estimated speed and speed history stay inside the local page; no tiles, uploads or burn-in. `launches/Rolling pulls.mp4` is a plain video reel and `launches/Rolling pulls.csv` imports against the original. No claim of timed zero-to-100 performance. Not added automatically to earlier proposals.
+- `launches/Review.html` — seven separate low-speed acceleration suggestions across the whole day. The map and telemetry UI were retired. GPX is for cleaning, synchronization and finding events only. `launches/Rolling pulls.mp4` is a plain video reel and `launches/Rolling pulls.csv` imports against the original. No claim of timed zero-to-100 performance. Not added automatically to earlier proposals.
 
 ## July 31 · cumulative review and initial equal-input test
 
