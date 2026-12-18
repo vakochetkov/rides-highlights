@@ -2,7 +2,13 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
-## Start here · July 31 specialist review
+## Start here · one road at a time
+
+Open `blind/Compare.html` locally. Each of four tests shows one continuous 90-second recording and up to seven anonymous 12-second selections. Press **Uncut 90 s**, then any **Pick**. The player seeks inside the same file, never switches roads automatically, and shows the original time and the selected interval. Optional: mark your own choice first. Keep/Skip are independent and toggleable. Save votes, export kept ranges for the full-day MP4, then reveal the method names. The numbered IDs stay fixed for all four tests and reloads. They are not the previous A–G codes.
+
+[Source audit and short-window test protocol](notes/blind-roads.md). Earlier compilation reels below remain available for editing, **not** as the blind comparison.
+
+## July 31 specialist review
 
 - Open `discovery/Review.html`. It starts on 24 additional candidates (eight scenic turns, eight possible passes, eight possible rider interactions). **Near a pull** puts five nearby finds alongside the seven acceleration clips. Use K/X/N and I/O to vote and trim. Export the kept ranges as a LosslessCut CSV for the original video. Votes from earlier pages are separate.
 - `discovery/Discoveries.mp4` (7:28) is the new full-day supplement. `discovery/Original three.mp4` (4:46) merges the previous three comparison reels; `discovery/Joined hour.mp4` (10:05) merges all seven methods on that same hour. Each has a matching full-day CSV. No GPX widgets, maps or speech claims.

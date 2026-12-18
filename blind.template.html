@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>31 July · Same road, blind picks</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:1510px;background:#101716;color:#f1f4ef;font:16px/1.45 system-ui}header,.bar,nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between;margin-bottom:20px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0}small,p,.muted{color:#acc2bd}p{margin:8px 0 14px}button,label{color:inherit;cursor:pointer;font:inherit;border:1px solid #45605d;background:#1b2928;border-radius:7px;padding:8px 12px}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),.current{border-color:#ffcb7a;color:#ffcb7a}.yes,.primary{background:#baf0ca;color:#103923;border-color:transparent}.no{background:#763f32}.primary:hover:not(:disabled),.yes:hover:not(:disabled){color:#19362d}main{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin:16px 0}section{min-width:0}video{width:100%;aspect-ratio:16/9;background:black;display:block;border-radius:9px}#time,#source,.stamp{font-variant-numeric:tabular-nums}#time{font-size:18px;color:#ffcb7a}.bar{margin:10px 0}#live{height:10px;position:relative;background:#293e3b;border-radius:6px;margin:12px 0 0}#slice,.piece{height:100%;display:block;background:#9ed6c3;position:absolute;border-radius:5px}#cursor{position:absolute;top:-3px;height:16px;width:3px;background:#ffcb7a}.ticks{display:flex;justify-content:space-between;font-size:12px;color:#a0bcb6}.entry{display:grid;grid-template-columns:1fr auto auto;gap:7px;border-top:1px solid #334543;align-items:center;padding:7px 0}.entry button{font-size:14px;padding:6px 9px}.play{text-align:left;min-width:0}.play .stamp{font-size:13px;float:right;color:#afc7c0}.track{margin-top:7px;position:relative;height:6px;border-radius:4px;background:#405753}.piece{background:#a1c9be}.current .piece{background:#ffcb7a}#key{border-top:1px solid #49615d;margin-top:18px;padding-top:15px}#key p{margin:7px 0}#warn{color:#ffbca4}strong{color:#baf0ca}#active{color:#ffcb7a}#note{margin:8px 0;font-size:14px}footer{border-top:1px solid #37504d;padding-top:12px}button:focus-visible{outline:2px solid #ffcb7a}@media(max-width:1000px){main{grid-template-columns:1fr;gap:10px}body{padding:14px}.entry{padding:5px 0}header{margin-bottom:10px}}@media(max-width:470px){.play .stamp{float:none;display:block}.entry{gap:4px}button,label{padding:7px}}
+</style>
+<header><div><h1>Same road · blind picks</h1><small>31 July · four separate tests · no montage</small></div><nav id="tabs" aria-label="Road excerpts"></nav></header>
+<h2 id="source"></h2>
+<p>Watch the uncut road, then compare the numbered picks. Each plays just 12 seconds of this same video and stops. The bars show where each pick falls.</p>
+<main><section>
+<video id="v" controls playsinline preload="auto"></video>
+<div id="live"><span id="slice"></span><span id="cursor"></span></div><div class="ticks"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span></div>
+<div class="bar"><button class="primary" id="whole">▶ Uncut 90 s</button><button id="replay">Replay</button><span id="active"></span></div>
+<div id="time"></div><div id="note"></div>
+<div class="bar"><button id="mine">Mark my 12 s from here</button><button id="playMine">▶ Mine</button><button id="clearMine">Clear mine</button></div><small id="mineInfo"></small><p id="warn" role="alert"></p>
+</section><section>
+<h2>Which shots would you keep?</h2><p>Times refer to the full ride. Keep or skip any picks. A dash means no qualifying pick. IDs stay fixed across roads and reloads.</p>
+<div id="picks"></div><div class="bar"><button id="next">Next road →</button><strong id="progress"></strong></div>
+</section></main>
+<footer><div class="bar"><button id="reveal">Reveal methods &amp; results</button><button id="backup">Save votes</button><label>Restore votes<input hidden type="file" id="restore" accept=".json"></label><button id="csv">Kept CSV</button></div>
+<small>Save votes before closing. CSV merges overlapping keeps and your own marks across all four roads for the full-day MP4. Older review pages have separate votes.</small>
+<section id="key" hidden></section></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),v=$('v'),N=data.names.length;
+const clock=s=>new Date(Math.round(s*1000)).toISOString().slice(11,23),short=s=>clock(s).slice(0,8);
+const fresh=()=>data.rounds.map(()=>({votes:Array(N).fill(0),mine:null}));
+let votes=fresh(),road=0,active=-1,limit=null,buttons=[],animation=0;
+const current=()=>data.rounds[road],at=i=>i===-2?votes[road].mine:i===-1?0:current().starts[i];
+const el=(tag,parent,str)=>{const n=document.createElement(tag);if(str!==undefined)n.textContent=str;parent.append(n);return n};
+const encoded=()=>JSON.stringify({version:data.version,votes});
+function load(raw){const d=JSON.parse(raw);if(d.version!==data.version||!Array.isArray(d.votes)||d.votes.length!==data.rounds.length)throw Error('Different test version');
+ for(const [j,item] of d.votes.entries()){
+  if(!Array.isArray(item.votes)||item.votes.length!==N||item.votes.some((x,i)=>![-1,0,1].includes(x)||(x&&data.rounds[j].starts[i]===null)))throw Error('Invalid votes');
+  if(item.mine!==null&&(!Number.isInteger(item.mine)||item.mine<0||item.mine>30*(data.duration-data.cut)))throw Error('Invalid trim');
+ }votes=d.votes}
+try{const prior=localStorage.getItem(data.version);if(prior)load(prior)}catch{$('warn').textContent='Saved votes unavailable. Use Save votes as backup.'}
+function save(){try{localStorage.setItem(data.version,encoded())}catch{$('warn').textContent='Local storage unavailable. Save votes to a file.'}}
+function kept(){const cuts=[];data.rounds.forEach((r,j)=>{function add(frame,id){const a=r.offset+frame/30;cuts.push({a,b:a+data.cut,ids:[id]})}
+ r.starts.forEach((f,i)=>{if(f!==null&&votes[j].votes[i]===1)add(f,'Pick '+(i+1))});if(votes[j].mine!==null)add(votes[j].mine,'Mine')});
+ const merged=[];for(const r of cuts.sort((x,y)=>x.a-y.a)){const q=merged.at(-1);if(!q||r.a>q.b)merged.push(r);else{q.b=Math.max(q.b,r.b);q.ids.push(...r.ids)}}return merged}
+function tick(){const t=v.currentTime||0;$('time').textContent='Original '+clock(current().offset+t);$('cursor').style.left=Math.min(100,t/data.duration*100)+'%';
+ if(limit!==null&&t>=limit-.012&&!v.seeking){const stop=limit;limit=null;v.pause();if(t>stop+.05)v.currentTime=stop}}
+function watch(){cancelAnimationFrame(animation);tick();if(!v.paused&&!v.ended)animation=requestAnimationFrame(watch)}
+v.onplay=()=>{if(active!==-1&&limit===null){const a=at(active)/30;limit=a+data.cut;if(v.currentTime<a||v.currentTime>=limit-.02)v.currentTime=a}watch()};
+v.onseeked=()=>{if(active!==-1&&(v.currentTime<at(active)/30-.05||v.currentTime>at(active)/30+data.cut+.05)){limit=null;active=-1;refresh()}};
+v.ontimeupdate=tick;v.onpause=()=>cancelAnimationFrame(animation);v.onended=()=>{limit=null;tick()};v.onerror=()=>{$('warn').textContent='Cannot open the reference. Keep the four MP4 files beside Compare.html.'};
+function play(i){const frame=at(i);if(frame===null)return;v.pause();active=i;const t=frame/30;limit=i===-1?null:t+data.cut;v.currentTime=t;refresh();v.play().catch(e=>{if(e.name!=='AbortError')$('warn').textContent=e.message})}
+function reveal(){const box=$('key');if(box.hidden)return;box.replaceChildren();el('h2',box,'Results across all roads');
+ data.names.forEach((name,i)=>{const ratings=votes.map(x=>x.votes[i]),n=data.rounds.filter(x=>x.starts[i]!==null).length;
+ const line=el('p',box);el('strong',line,`Pick ${i+1} · ${name}`);line.append(` — ${ratings.filter(s=>s===1).length} kept, ${ratings.filter(s=>s===-1).length} skipped, ${n-ratings.filter(Boolean).length} unrated, ${data.rounds.length-n} no pick`)});
+ el('small',box,'These are short-window runs, not the original hour rankings. GPS-only methods see the matching cleaned track interval. The prompts baseline is not the entire upstream app.');}
+function refresh(){const r=current(),state=votes[road],a=at(active)/30,b=active===-1?data.duration:a+data.cut;
+ $('active').textContent=active===-1?'Uncut road':active===-2?'My mark':`Pick ${active+1}`;
+ if(active>=0){const same=r.starts.flatMap((f,j)=>f===at(active)&&j!==active?[j+1]:[]);if(same.length)$('active').textContent+=' · same cut as '+same.join(', ')}
+ $('note').textContent=`Range in original: ${clock(r.offset+a)} – ${clock(r.offset+b)}`;
+ $('slice').style.left=a/data.duration*100+'%';$('slice').style.width=(b-a)/data.duration*100+'%';
+ $('playMine').disabled=$('clearMine').disabled=state.mine===null;
+ $('mineInfo').textContent=state.mine===null?'Optional: mark the shot you would choose before watching the picks.':`My pick starts at ${clock(r.offset+state.mine/30)}. Included in CSV.`;
+ buttons.forEach(({playBtn,keep,skip},i)=>{playBtn.className='play'+(active===i?' current':'');keep.className=state.votes[i]===1?'yes':'';skip.className=state.votes[i]===-1?'no':'';keep.setAttribute('aria-pressed',state.votes[i]===1);skip.setAttribute('aria-pressed',state.votes[i]===-1)});
+ $('progress').textContent=`${state.votes.filter(Boolean).length}/${r.starts.filter(f=>f!==null).length} rated`;$('csv').disabled=!kept().length;tick();reveal()}
+function vote(i,value){const ratings=votes[road].votes;ratings[i]=ratings[i]===value?0:value;save();refresh()}
+function go(j){v.pause();limit=null;active=-1;road=j;const r=current();v.src=r.file;v.load();$('source').textContent=`Road ${j+1} · original ${clock(r.offset).slice(0,8)} – ${clock(r.offset+data.duration).slice(0,8)}`;
+ Array.from($('tabs').children).forEach((b,k)=>b.className=k===j?'current':'');$('next').disabled=j===data.rounds.length-1;
+ $('picks').replaceChildren();buttons=r.starts.map((frame,i)=>{const line=el('div',$('picks'));line.className='entry';const p=el('button',line,`▶ Pick ${i+1} `),k=el('button',line,'Keep'),s=el('button',line,'Skip');
+ const stamp=el('span',p,frame===null?'— No pick':`${short(r.offset+frame/30)} – ${short(r.offset+frame/30+data.cut)}`);stamp.className='stamp';
+ if(frame===null){p.disabled=k.disabled=s.disabled=true}else{const track=el('div',p);track.className='track';const span=el('span',track);span.className='piece';span.style.left=frame/30/data.duration*100+'%';span.style.width=data.cut/data.duration*100+'%';p.onclick=()=>play(i);k.onclick=()=>vote(i,1);s.onclick=()=>vote(i,-1)}
+ return {playBtn:p,keep:k,skip:s}});refresh()}
+$('mine').onclick=()=>{v.pause();limit=null;votes[road].mine=Math.min(30*(data.duration-data.cut),Math.round(v.currentTime*30));active=-2;save();refresh()};
+$('clearMine').onclick=()=>{votes[road].mine=null;if(active===-2){active=-1;limit=null}save();refresh()};$('playMine').onclick=()=>play(-2);
+$('whole').onclick=()=>play(-1);$('replay').onclick=()=>play(active);$('next').onclick=()=>go(road+1);
+$('reveal').onclick=()=>{$('key').hidden=!$('key').hidden;$('reveal').textContent=$('key').hidden?'Reveal methods & results':'Hide methods';reveal();if(!$('key').hidden)$('key').scrollIntoView({block:'nearest'})};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download='31-July-blind-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('backup').onclick=()=>download('votes.json',encoded());$('csv').onclick=()=>download('kept.csv',kept().map(r=>[r.a.toFixed(3),r.b.toFixed(3),r.ids.join(' + ')].join(',')).join('\r\n'));
+$('restore').onchange=async e=>{try{const file=e.target.files[0];if(file&&confirm('Replace the votes and marks for all four roads?')){load(await file.text());save();go(road)}}catch(err){$('warn').textContent=String(err)}e.target.value=''};
+data.rounds.forEach((r,i)=>el('button',$('tabs'),`Road ${i+1}`).onclick=()=>go(i));go(0);
+</script></html>

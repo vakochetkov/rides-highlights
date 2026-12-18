@@ -47,32 +47,33 @@ def turns(lo,hi,minimum):
     return rows
 
 
-def pov():
+def pov(lo=START,hi=START+LENGTH,video=VIDEO):
     sys.path.insert(0,str(POV))
     from pov import config,signals,segments
     from pov.telemetry import Telemetry,Series
     cfg=config.load(POV/'config.toml')
     # Ignore the camera's very quiet audio with near-constant DC bias; use speed only.
     raws=[];starts=[]
-    for block in blocks(START,START+LENGTH):
-        t=block[:,0]-START;duration=t[-1]-t[0]
+    for block in blocks(lo,hi):
+        t=block[:,0]-lo;duration=t[-1]-t[0]
         if duration<12:continue
         # gps_fix=2 is the upstream gate for a usable speed series, not a measured fix quality.
-        tel=Telemetry(VIDEO,duration,speed=Series(t-t[0],block[:,4]),gps_fix=2)
+        tel=Telemetry(video,duration,speed=Series(t-t[0],block[:,4]),gps_fix=2)
         raws.append(signals.analyse_file(tel,cfg))
-        starts.append(float(t[0]+START))
+        starts.append(float(t[0]+lo))
+    if not raws:return []
     stats=signals.RideStats.collect(raws,cfg)
     curves=[signals.finalise(raw,cfg,stats) for raw in raws]
     threshold=segments.ride_threshold(curves,cfg)
     rows=[]
     for start,curve in zip(starts,curves):
-        for s in segments.build(VIDEO,curve,cfg,threshold):
+        for s in segments.build(video,curve,cfg,threshold):
             rows.append(dict(sec=start+s.peak_time,score=s.score,native_start=start+s.start,
                              native_end=start+s.end,label='Sustained speed?' ))
     return rows
 
 
-def prompt_baseline():
+def prompt_baseline(vectors=None,origin=START):
     # Reference experiment, NOT the upstream CUDA scan or full editor. Use their default
     # config and scan formula with the existing local, source-matched B/32 embeddings.
     from hour_vision import text
@@ -80,7 +81,7 @@ def prompt_baseline():
     cfg.read(ROOT/'runtime/ai-autoedit/config.ini',encoding='utf8')
     pos,neg=([s.strip() for s in cfg['clip_prompts'][key].splitlines() if s.strip()] for key in ['positive','negative'])
     weight=cfg.getfloat('clip_scoring','neg_weight')
-    v=np.load(ROOT/'hour/fresh-clip.npy')[::3]
+    v=(np.load(ROOT/'hour/fresh-clip.npy') if vectors is None else vectors)[::3]
     sim=v@text(pos+neg).T
     score=sim[:,:len(pos)].mean(1)-weight*sim[:,len(pos):].mean(1)
     smooth=np.convolve(score,np.ones(3)/3,mode='same')
@@ -90,7 +91,7 @@ def prompt_baseline():
     for i in maxima:
         if not peaks or i-peaks[-1]>=10:peaks.append(i)
         elif smooth[i]>smooth[peaks[-1]]:peaks[-1]=i
-    return [dict(sec=float(START+3*i+.5),score=float(smooth[i]),label='Touring prompts') for i in peaks]
+    return [dict(sec=float(origin+3*i+.5),score=float(smooth[i]),label='Touring prompts') for i in peaks]
 
 
 def distinct(rows,n=8,gap=24):

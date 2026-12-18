@@ -6,8 +6,8 @@ from index_ride import ROOT, norm, session
 from shortlist import QUERIES, NEG
 
 
-def embed(video):
-    model=session('vision_model_fp16.onnx', True)
+def embed(video,expected_frames=3600,model=None):
+    if model is None:model=session('vision_model_fp16.onnx', True)
     print('Provider',model.get_providers(),flush=True)
     mean=np.array([.48145466,.4578275,.40821073],np.float32)
     std=np.array([.26862954,.26130258,.27577711],np.float32)
@@ -20,7 +20,7 @@ def embed(video):
             vectors.extend(norm(model.run(None,{'pixel_values':pixels})[0]))
             if len(vectors)%400==0:print(len(vectors),'frames',flush=True)
         if proc.wait():raise ValueError('Decode failed')
-    if len(vectors)!=3600:raise ValueError('Unexpected frame count')
+    if len(vectors)!=expected_frames:raise ValueError('Unexpected frame count')
     return np.stack(vectors)
 
 
@@ -34,6 +34,10 @@ def text(phrases):
 def select_ride(video,out,cuts,seg):
     v=embed(video)
     np.save(out/'fresh-clip.npy',v)
+    return rank_vectors(v,cuts,seg)
+
+
+def rank_vectors(v,cuts,seg):
     groups={**QUERIES,'Landmarks':['a church with a bell tower beside a road','a scenic village or historic monument']}
     sim=v@text([p for g in groups.values() for p in g]+NEG).T
     def z(x):return (x-x.mean(0))/(x.std(0)+1e-6)

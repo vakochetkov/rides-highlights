@@ -15,19 +15,24 @@ def smooth():
     # A separate riding profile. Prefer sustained low jitter while moving, not static frames.
     from launches import TELEMETRY
     f,=(HOUR/'input/.butterfly/cache').glob('*dml-clip-bike.npz')
-    features=np.load(f)
+    with np.load(f) as data:
+        features={k:data['f_'+k] for k in ('camera_shake','sharpness','aesthetic')}
     x=np.loadtxt(TELEMETRY/'estimated-pairs.csv',delimiter=',',skiprows=1)
+    return distinct(smooth_windows(features,x,START,3600),gap=90)
+
+
+def smooth_windows(features,x,origin,duration):
     rows=[]
-    for i in range(0,3589,2):
-        center=START+i+6
+    for i in range(0,duration-11,2):
+        center=origin+i+6
         w=x[(x[:,0]>=center-6)&(x[:,0]<=center+6)]
         if len(w)<7 or np.ptp(w[:,1]) or np.ptp(w[:,0])<9 or np.max(np.diff(w[:,0]))>3.1 or np.min(w[:,2])<45:continue
         sl=slice(i*10,(i+12)*10)
-        shake=float(np.percentile(features['f_camera_shake'][sl],90))
-        sharp=float(np.median(features['f_sharpness'][sl]))
-        aesthetic=float(np.mean(features['f_aesthetic'][sl]))
+        shake=float(np.percentile(features['camera_shake'][sl],90))
+        sharp=float(np.median(features['sharpness'][sl]))
+        aesthetic=float(np.mean(features['aesthetic'][sl]))
         rows.append(dict(sec=center,label='Smooth riding?',score=float(-np.log(.001+shake)+.22*np.log(1+sharp)+12*aesthetic)))
-    return distinct(rows,gap=90)
+    return rows
 
 
 def export(path,rows):
