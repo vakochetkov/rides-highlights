@@ -2,7 +2,20 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
-## Start here · one road at a time
+## Start here · preview more dashcam recordings
+
+On the configured Windows PC, **drop one or more full-day MP4/MKV files on `Preview rides.cmd`**. Double-click the launcher without files to reopen the last review. No chat, inference API, server or uploads. Each source gets a separate chronological reel and original-time LosslessCut CSV in `rides/<original filename>/`. `rides/Review.html` switches recordings without mixing timestamps or votes. Keep the entire folder together.
+
+For optional GPX screening in local UTC+3 time, run from the project root in PowerShell:
+
+```powershell
+$rides = Get-ChildItem ..\novatek\Movie\202606*.mp4 | Where-Object Name -Match '^202606(19|20|21)_'
+.\.vision\Scripts\python.exe -X utf8 ride_batch.py --zone 3 @($rides.FullName)
+```
+
+[Batch usage, limitations and June trial](notes/batch-preview.md). This fast path uses local visual, vehicle and rider evidence, not all the comparison tools. The earlier July tests remain independent.
+
+## July 31 · one road at a time
 
 Open `blind/Compare.html` locally. Each of four tests shows one continuous 90-second recording and up to seven anonymous 12-second selections. Press **Uncut 90 s**, then any **Pick**. The player seeks inside the same file, never switches roads automatically, and shows the original time and the selected interval. Optional: mark your own choice first. Keep/Skip are independent and toggleable. Save votes, export kept ranges for the full-day MP4, then reveal the method names. The numbered IDs stay fixed for all four tests and reloads. They are not the previous A–G codes.
 
