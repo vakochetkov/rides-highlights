@@ -62,7 +62,7 @@ def run(day):
             values.append(np.nanmean(np.clip(v,-8,8))*np.sign(turn))
         matrix.append(values)
         if len(matrix)%5==0:print(day,len(matrix),len(rows),consensus(np.array(matrix),lags),flush=True)
-    report=consensus(np.array(matrix),lags)
+    report=consensus(np.array(matrix),lags) if name else dict(status='no matching GPX',events=0)
     if report['status']=='estimated':
         delta=-10800-report['delay'];base=date.timestamp()+delta
         anchors=[[a,b,iso(base+u),iso(base+v)] for a,b,u,v in parts]

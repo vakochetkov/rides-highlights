@@ -1,10 +1,12 @@
 """Continuous, overlapping references from the original source. Never rewrite the fast pass."""
 from pathlib import Path
-import json, subprocess as sp, time, sys
+import json, os, subprocess as sp, time, sys
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'trip'
-DAYS=('20260619','20260620','20260621')
+# Keep the original trip and its browser vote namespace intact.
+APPROACH=os.environ.get('RIDE_TRIP')=='approach'
+OUT=ROOT/('approach' if APPROACH else 'trip')
+DAYS=('20260617','20260618') if APPROACH else ('20260619','20260620','20260621')
 
 
 def day_info(day):

@@ -2,7 +2,7 @@
 import csv,hashlib,json,time,sys
 from itertools import groupby
 import cv2
-from trip_source import ROOT,OUT,DAYS,day_info,blocks
+from trip_source import ROOT,OUT,DAYS,APPROACH,day_info,blocks
 from trip_rank import METHODS,build
 
 SUBJECTS={'pass':'Passing & traffic','Passing':'Passing & traffic','Traffic':'Passing & traffic','traffic':'Passing & traffic',
@@ -45,11 +45,18 @@ def publish(reports,sources):
     status='' if complete else 'Analysis in progress · refresh this page for more roads. '+ '    /    '.join('June '+d[-2:]+': '+(str(round(100*reports[d]['through']/sources[d]))+'%' if d in reports else 'queued') for d in DAYS)
     key='trip-v1-'+hashlib.sha256(json.dumps(sources).encode()).hexdigest()[:16]
     for d,result in reports.items():
-        manifest=OUT/d/'reel.json'
+        manifest=OUT/d/'reel.json';digest=hashlib.sha256((OUT/d/'Shortlist.csv').read_bytes()).hexdigest()
         result['reel']=bool(manifest.exists() and (OUT/d/'Highlights.mp4').exists() and
-                            json.loads(manifest.read_text())['edit']==hashlib.sha256((OUT/d/'Shortlist.csv').read_bytes()).hexdigest())
+                            json.loads(manifest.read_text())['edit']==digest)
+        checksum=OUT/d/'Premiere.sha256'
+        result['xml']=bool(checksum.exists() and (OUT/d/'Premiere.xml').is_file() and checksum.read_text()==digest)
     data=dict(methods=METHODS,days=[reports[d] for d in DAYS if d in reports],subjects=SUBJECTS,key=key,sources=sources,status=status)
     html=(ROOT/'trip.template.html').read_text(encoding='utf8').replace('/*DATA*/',json.dumps(data,allow_nan=False).replace('<','\\u003c'))
+    other='trip' if APPROACH else 'approach'
+    label='19–21' if APPROACH else '17–18'
+    links=f'<a href="../{other}/Review.html">June {label} ↗</a>' if (ROOT/other/'Review.html').is_file() else ''
+    if (OUT/'Usage.html').is_file():links+=' <a href="Usage.html">Resources ↗</a>'
+    html=html.replace('/*RANGE*/',f'{DAYS[0][-2:]}–{DAYS[-1][-2:]}').replace('<!--LINKS-->',links)
     tmp=OUT/'Review.tmp';tmp.write_text(html,encoding='utf8');tmp.replace(OUT/'Review.html')
     return complete
 
@@ -74,7 +81,7 @@ def make(watch=False):
             reports[day]=result;progress[day]=(n,has_clock,revision);changed=True
             (folder/'moments.json').write_text(json.dumps(result,allow_nan=False),encoding='utf8')
             print(day,n,'/',len(tiles),'roads',result['gps'],len(result['rows']),'moments',flush=True)
-        if changed and publish(reports,sources):print('All three days published',flush=True);return
+        if changed and publish(reports,sources):print('All days published',flush=True);return
         if not watch:return
         if time.monotonic()>deadline:raise TimeoutError('Review still incomplete; check specialist logs')
         time.sleep(25)

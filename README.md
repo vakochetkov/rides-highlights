@@ -2,6 +2,10 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
+## June 17–18 · approach to Ryazan
+
+Open **`approach/Review.html`** for the earlier two days and **`approach/Usage.html`** for the measured resource snapshot. `trip/Review.html` stays separate so its earlier votes remain valid. The two reviews link to each other. Each finished day has a **Premiere XML** option for an editable rough cut linked to the camera original. [Processing, usage and Premiere handoff](notes/approach.md).
+
 ## June 19–21 · quality-first review
 
 On the configured PC open **`trip/Review.html`**. Choose a day and start with **Shortlist**. Select an alternative under the player to compare timings on the same stretch, or use **±30 s context**. **Extended** is a broader pool; **All discoveries** keeps the specialist alternatives. **First pass** brings back the previous fast selections. Votes, trims and CSV exports refer to the original source time, not the preview or reel.

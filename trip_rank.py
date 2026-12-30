@@ -18,12 +18,13 @@ METHODS={
     'rider':('Rider proximity','tracking'), 'traffic':('Close traffic','tracking'),
     'pull':('Rolling acceleration','dynamics'), 'tour':('Touring · local Qwen check','scene'),
     'curve':('Scenic bend · motion + view','motion'), 'flow':('Flow · sustained riding','quality'),
-    'edge':('Opening / closing','story'), 'fast':('Previous fast pass','previous')}
+    'edge':('Opening / closing','story'), 'fast':('Previous fast pass','previous'),
+    'manual':('Editorial marker','story')}
 TITLES={'classic':'Technical pick','dml':'Road & scenery','smooth':'Smooth riding','speed':'Sustained pace',
         'turn':'Bend','prompt':'Touring view','pass':'Possible overtake','rider':'Riders nearby','traffic':'Close traffic',
         'pull':'Acceleration','curve':'Scenic bend','flow':'Flowing road'}
 WEIGHTS={'pass':2.3,'rider':2.2,'pull':3.4,'curve':1.85,'turn':1.5,'smooth':1.25,'speed':1.3,
-         'tour':1.9,'ride':1.2,'classic':.65,'dml':1.,'prompt':.85,'traffic':.9,'flow':.8,'edge':20}
+         'tour':1.9,'ride':1.2,'classic':.65,'dml':1.,'prompt':.85,'traffic':.9,'flow':.8,'edge':20,'manual':8}
 LENGTH={'pass':(10,7),'rider':(11,11),'traffic':(8,7),'turn':(10,10),'speed':(11,11),
         'smooth':(10,10),'tour':(10,8),'curve':(10,10),'flow':(10,10)}
 
@@ -101,7 +102,10 @@ def local_choices(tile,path,paired,queries):
                 # Keep disputed tracks available, but demote parked-car false positives.
                 x=paired[abs(paired[:,0]-r['sec'])<4,2]
                 moving=len(x)>=4 and np.median(x)>55
-                strength+=.6 if moving else -1.65
+                # Without a speed fix, use sustained change around the vehicle, not a speed claim.
+                j=int(r['sec']-origin);sl=slice(max(0,j-5),j+6)
+                road_motion=not len(x) and np.median(change[sl])>19 and np.median(motion[sl])>.13
+                strength+=.6 if moving else -.08 if road_motion else -1.65
                 choices.append((method,r['sec'],strength,note,'Passing candidate' if moving else 'Vehicle alongside'))
                 continue
             else:continue
@@ -209,6 +213,11 @@ def build(day,tiles,finished):
     events.append(('edge',5,1,'First continuous seconds','Opening',(0,12)))
     if finished:
         lo,hi=parts[-1];events.append(('edge',hi-3,1,'Last continuous seconds','Closing',(max(lo,hi-12),hi)))
+    markers=folder/'markers.json'
+    if markers.is_file():
+        for a,b,title in json.loads(markers.read_text(encoding='utf8')):
+            if not 0<=a<b<=total or b-a>40:raise ValueError('Invalid editorial range')
+            if b<=end:events.append(('manual',(a+b)/2,1.,'Editorial marker from local source inspection',title,(a,b)))
     candidates=[p for choice in events if choice[1]<end and (p:=constrain(choice,parts))]
     rows=compose(group(candidates),*[np.concatenate(x) for x in series]);hours=end/3600
     # Give each half-hour a route anchor before spending the remaining budget on standout sequences.
