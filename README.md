@@ -2,7 +2,13 @@
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
-## Start here · preview more dashcam recordings
+## June 19–21 · quality-first review
+
+On the configured PC open **`trip/Review.html`**. Choose a day and start with **Shortlist**. Select an alternative under the player to compare timings on the same stretch, or use **±30 s context**. **Extended** is a broader pool; **All discoveries** keeps the specialist alternatives. **First pass** brings back the previous fast selections. Votes, trims and CSV exports refer to the original source time, not the preview or reel.
+
+[How the three-day deep pass works, evidence checks, local rebuild and limits](notes/trip-review.md). This quality pass is separate from the quicker drag-and-drop launcher below.
+
+## Fast previews · more dashcam recordings
 
 On the configured Windows PC, **drop one or more full-day MP4/MKV files on `Preview rides.cmd`**. Double-click the launcher without files to reopen the last review. No chat, inference API, server or uploads. Each source gets a separate chronological reel and original-time LosslessCut CSV in `rides/<original filename>/`. `rides/Review.html` switches recordings without mixing timestamps or votes. Keep the entire folder together.
 

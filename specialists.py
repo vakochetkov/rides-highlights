@@ -11,10 +11,14 @@ STORY=ROOT/'runtime/ride-storyteller'
 POV=ROOT/'runtime/gopro-algo'
 
 
-def blocks(lo,hi):
+def blocks(lo,hi,clock=None):
     # A block is the intersection of one reliable GPS run and one camera span.
-    meta=json.loads((TELEMETRY/'estimated-clock.json').read_text())
-    if meta['source']!=TELEMETRY.name+'.mp4':raise ValueError('wrong GPX metadata')
+    if clock is None:
+        meta=json.loads((TELEMETRY/'estimated-clock.json').read_text())
+        if meta['source']!=TELEMETRY.name+'.mp4':raise ValueError('wrong GPX metadata')
+    else:
+        if clock.get('status')!='estimated':return
+        meta=clock
     tracks,counts=clean(TRACKS/meta['track']);tracks=reliable(tracks,counts)
     by_time={(k,t):s for k,t,s in speeds(tracks)}
     for a,b,u,v in meta['estimated_spans']:
@@ -30,11 +34,11 @@ def blocks(lo,hi):
             if len(rows)>=4:yield np.asarray(rows)
 
 
-def turns(lo,hi,minimum):
+def turns(lo,hi,minimum,clock=None):
     sys.path.insert(0,str(STORY))
     from app.gps.turns import RoutePoint, sharp_turns
     rows=[]
-    for block in blocks(lo,hi):
+    for block in blocks(lo,hi,clock):
         points=[];dist=0.
         for i,(t,ts,lat,lon,speed) in enumerate(block):
             if i:dist+=distance(block[i-1,1:4],block[i,1:4])
@@ -47,14 +51,14 @@ def turns(lo,hi,minimum):
     return rows
 
 
-def pov(lo=START,hi=START+LENGTH,video=VIDEO):
+def pov(lo=START,hi=START+LENGTH,video=VIDEO,clock=None):
     sys.path.insert(0,str(POV))
     from pov import config,signals,segments
     from pov.telemetry import Telemetry,Series
     cfg=config.load(POV/'config.toml')
     # Ignore the camera's very quiet audio with near-constant DC bias; use speed only.
     raws=[];starts=[]
-    for block in blocks(lo,hi):
+    for block in blocks(lo,hi,clock):
         t=block[:,0]-lo;duration=t[-1]-t[0]
         if duration<12:continue
         # gps_fix=2 is the upstream gate for a usable speed series, not a measured fix quality.
