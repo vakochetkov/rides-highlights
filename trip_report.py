@@ -55,6 +55,7 @@ def publish(reports,sources):
     other='trip' if APPROACH else 'approach'
     label='19–21' if APPROACH else '17–18'
     links=f'<a href="../{other}/Review.html">June {label} ↗</a>' if (ROOT/other/'Review.html').is_file() else ''
+    if (ROOT/'recovery/Review.html').is_file():links+=' <a href="../recovery/Review.html">Missed moments ↗</a>'
     if (OUT/'Usage.html').is_file():links+=' <a href="Usage.html">Resources ↗</a>'
     html=html.replace('/*RANGE*/',f'{DAYS[0][-2:]}–{DAYS[-1][-2:]}').replace('<!--LINKS-->',links)
     tmp=OUT/'Review.tmp';tmp.write_text(html,encoding='utf8');tmp.replace(OUT/'Review.html')
