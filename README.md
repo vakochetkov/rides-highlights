@@ -1,6 +1,10 @@
-# RideHighlights — local comparison
+# RideHighlights — local motorcycle footage selection
 
-Working folder: `D:\External\B_ContentArchive\RideHighlights`. Originals stay outside the repo. Only scripts and notes are tracked. No remote. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
+Find candidate moments in long helmet-camera recordings, inspect them in an offline HTML player and export original-time cuts. **Start with [the project snapshot](docs/README.md)** for the current results, limitations, local review paths and next steps. See [LosslessCut, local AI and paid inference](docs/losslesscut-and-inference.md) for the simplest editing workflow and a costed comparison.
+
+This is an assisted editing prototype, not a finished automatic movie generator. GitHub tracks code, templates, tests and documentation. Footage, models, GPS data, generated reviews and personal choices stay local. The deep workflow currently depends on the configured Windows machine and specific recordings.
+
+Working folder: `D:\External\B_ContentArchive\RideHighlights`. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
 ## Missed moments · supplemental review
 
@@ -8,7 +12,7 @@ Open **`recovery/Review.html`** for additions outside the June 17–21 deep shor
 
 ## June 17–18 · approach to Ryazan
 
-Open **`approach/Review.html`** for the earlier two days and **`approach/Usage.html`** for the measured resource snapshot. `trip/Review.html` stays separate so its earlier votes remain valid. The two reviews link to each other. Each finished day has a **Timeline XML · FCP 7** option for an editable rough cut linked to the camera original. [Processing, usage and Premiere handoff](notes/approach.md).
+Open **`approach/Review.html`** for the earlier two days and **`approach/Usage.html`** for the measured resource snapshot. `trip/Review.html` stays separate so its earlier votes remain valid. The two reviews link to each other. Each finished day has a **Timeline XML · FCP 7** option for an editable rough cut linked to the camera original. [Processing, usage and XML handoff](notes/approach.md).
 
 ## June 19–21 · quality-first review
 

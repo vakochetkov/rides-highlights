@@ -5,6 +5,9 @@
 !/Preview rides.cmd
 !/*.template.html
 !/README.md
+!/docs/
+/docs/*
+!/docs/*.md
 !/notes/
 /notes/*
 !/notes/*.md
