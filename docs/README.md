@@ -2,7 +2,7 @@
 
 Implementation baseline: [fdbf5a4](https://github.com/vakochetkov/rides-highlights/commit/fdbf5a4) on `develop`. [Repository guide](../README.md) · [LosslessCut workflow and inference costs](losslesscut-and-inference.md)
 
-**Current recommendation:** use the local detectors to find possible events, review them against continuous footage, then take the kept CSV into LosslessCut. Use a timeline editor only for shots needing more than cuts. Do not buy a model subscription on the strength of the current results.
+**Current recommendation:** use the local detectors to find possible events, review them against continuous footage, then take the kept CSV into LosslessCut. Use a timeline editor only for shots needing more than cuts. [Filmora automation](losslesscut-and-inference.md#filmora-as-an-optional-finishing-editor) is unverified on the installed version. The rider tried Pegasus and judged the results similar, not worth the cost. Prioritize local selection.
 
 The goal is a **10–15 minute editable selection from a 4–8 hour ride**, not just a reel of distinctive frames. Look for complete maneuvers, winding roads, scenic changes, overtakes, rider encounters, meaningful stops, departures and arrivals. The system can reduce the amount to inspect. It has not demonstrated reliable automatic coverage of all those events.
 
@@ -65,4 +65,4 @@ The configured machine runs Windows, a Xeon E5-2690 v4, 64 GB RAM and an RX 6700
 1. Review the new cuts, marking explicit misses by **source time**, including the desired lead-in and exit. Capture examples not proposed by any detector. Do not overwrite old selections.
 2. Make the event search reusable across arbitrary recordings. Separate stop and departure evidence from the strict moving-GPS filter. Group related phases while respecting recording gaps.
 3. Add a local feedback importer that preserves unmarked choices and groups duplicate footage. Compare on a held-out ride with a fixed review-time budget before adjusting selector weights.
-4. Only then consider a stronger local model or a small, approved [paid-inference comparison](losslesscut-and-inference.md#how-to-decide-without-buying-a-subscription). No paid endpoint, model subscription, editor plugin or cloud upload is required by the current workflow.
+4. Test whether longer local scene context improves event discovery and cut boundaries before switching models. [Pegasus is not on the active plan](losslesscut-and-inference.md#paid-inference-decision). No paid endpoint, model subscription, editor plugin or cloud upload is required.

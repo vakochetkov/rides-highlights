@@ -2,7 +2,7 @@
 
 [Project snapshot](README.md) · [June recovery notes](../notes/recovery.md)
 
-**Use LosslessCut plus local analysis for a straightforward ride recap.** The model runs outside LosslessCut. It proposes source intervals; the rider chooses what belongs in the edit. A second editor is optional. For now, a paid model is an experiment, not a dependency.
+**Use LosslessCut plus local analysis for a straightforward ride recap.** The model runs outside LosslessCut. It proposes source intervals; the rider chooses what belongs in the edit. A second editor is optional. The rider found no worthwhile gain from Pegasus; keep selection local.
 
 ## Minimal workflow with the files already on disk
 
@@ -13,6 +13,15 @@
 5. Check the exported starts and sound, not just the markers. A normal lossless cut can start at the previous keyframe. In the July material, keyframes were about four seconds apart. That is enough to spoil the timing of a short overtake. Try experimental Smart Cut on a few representative excerpts before relying on it. If precise cuts, stabilization, horizon keyframes, grading or sound mixing matter, take the original-time edits into an editor such as Resolve Free **before flattening**. Do not expect those changes to be lossless stream copies.
 
 See the upstream [CSV description](https://github.com/mifi/lossless-cut/blob/master/docs/index.md#csv-files), [features](https://losslesscut.app/docs/features) and [keyframe limitations](https://losslesscut.app/docs/troubleshooting). The CSV schema was checked against the documentation; the local desktop import/export workflow still needs a hands-on test. No plugin, API listener or model inside the editor is needed.
+
+## Filmora as an optional finishing editor
+
+The Windows installation is registered as Filmora 15.4.2. [Wondershare documents native project imports](https://filmora.wondershare.com/guide/import-subprojects.html) for `.wfp` and `.wfpbundle`. Do not assume the current FCP 7 XML imports into Filmora. No public first-party MCP integration was identified in the editor documentation reviewed.
+
+- [SkieAdmin/FilmoraMCP-Server](https://github.com/SkieAdmin/FilmoraMCP-Server) controls the visible Windows editor. It includes a Filmora 15 profile, but its published live checks are on 13.6.13, not an end-to-end 15 edit.
+- [itsfalcoscales/filmora-mcp](https://github.com/itsfalcoscales/filmora-mcp) edits copies of saved projects, including certain linked single-source cuts. The WFP format is undocumented. Its [desktop profile](https://github.com/itsfalcoscales/filmora-mcp/blob/main/docs/compatibility.md) targets 16.2.1. Neither tool has been installed or tested here.
+
+For now, export **separate** approved clips from LosslessCut and import them into Filmora if needed. This preserves separate shots but not the full original timeline handles. If native automation becomes worthwhile, first test three non-adjacent cuts on a disposable copy of a single-source project, checking exact in/out points, linked sound and reopening in Filmora 15. Do not automate the whole trip before that works.
 
 ## Which model is worth running?
 
@@ -27,9 +36,11 @@ The existing Qwen3-VL 2B is useful as a second opinion, not a gatekeeper. On one
 
 Before changing models, test a sequence of frames from a **broader time window** with a concrete question: for example, “At which source times is the rider actually working at the tank, rather than just passing a station?” Record the evidence and uncertainty. A more capable local vision model may help here, but no larger model has been benchmarked on this GPU in this project. A reranker can never recover a scene excluded from its inputs.
 
-## What buying inference would cost
+## Paid inference decision
 
-A relevant example is [Twelve Labs Pegasus 1.6 Analyze](https://www.twelvelabs.io/pricing), advertised for timestamped video understanding including first-person footage. It is **not** a tested recommendation or a finished editing service. At the public pay-as-you-go rate checked for this snapshot, video input is **USD 1.75/hour**, text output **USD 7.50 per million tokens**, and uploaded asset storage **USD 0.065/GB per month**, prorated. Verify pricing, limits, data retention and account terms before any test.
+**Do not pursue Pegasus for this workflow.** The rider tried it independently and reported similar, just-okay results that did not justify paying. This is editorial feedback, not a controlled benchmark; the exact version and test inputs were not recorded here.
+
+The earlier estimate below is for [Twelve Labs Pegasus 1.6 Analyze](https://www.twelvelabs.io/pricing), not a statement about the version tested. At the public pay-as-you-go rate checked for this snapshot, video input is **USD 1.75/hour**, text output **USD 7.50 per million tokens**, and uploaded asset storage **USD 0.065/GB per month**, prorated. Verify pricing, limits, data retention and account terms before any test.
 
 | Material sent once | Video input only |
 |---|---:|
@@ -39,11 +50,11 @@ A relevant example is [Twelve Labs Pegasus 1.6 Analyze](https://www.twelvelabs.i
 
 These are duration × rate calculations, **not actual charges or an all-in quote**. Repeated calls, outputs, storage and other fees can change the total. Lowering resolution helps upload size and storage, not this duration-based input rate. Sending only the local winners is cheaper but cannot measure what was missed. A generic shot-boundary service is a poor substitute: a helmet camera can record many interesting events without a single edit.
 
-## How to decide without buying a subscription
+## Archived comparison protocol
 
-**Proposed test, not run.** Use a different ride or untouched time spans. Before seeing any model output, the rider marks key events and their preferred boundaries. Include uneventful roads, a station drive-by or wash bay, real stops, dusk curves and acceleration. Mix independently sampled continuous footage with known difficult examples. Report the two groups separately; a curated challenge set is not a full-day accuracy estimate.
+**Not run by this project. No repeat Pegasus trial planned.** This design can also compare two local selectors. Use a different ride or untouched time spans. Before seeing any model output, the rider marks key events and their preferred boundaries. Include uneventful roads, a station drive-by or wash bay, real stops, dusk curves and acceleration. Mix independently sampled continuous footage with known difficult examples. Report the two groups separately; a curated challenge set is not a full-day accuracy estimate.
 
 - Compare local selection with local selection plus paid analysis on **the same 20 continuous 90-second excerpts**, not stitched highlights. For discovery, let the paid model see each whole excerpt, not just existing proposals. Keep source timing, any GPS assistance and total suggested viewing time consistent. Allow abstention and hide selector names.
 - Count distinct must-have events recovered, false alarms, time spent reviewing and how often the rider had to extend the start or end. Count duplicate proposals for the same event once. Unmarked is not rejected.
 - Suggested decision rule: proceed to a second ride only if the paid pass adds at least **two genuinely missed events** at the same review budget, or cuts review time by **25%** without losing must-have events. These are proposed thresholds, not measured improvements. Better descriptions alone do not justify recurring cost.
-- **Ask first.** Even proxies may reveal faces, plates, home locations and timestamps. Do not transmit originals, GPS or private votes. Agree on the exact clips, redactions, provider, retention and spending cap before using any remote endpoint. No footage was sent and no inference was purchased for this comparison.
+- **Ask first.** Even proxies may reveal faces, plates, home locations and timestamps. Do not transmit originals, GPS or private votes. Agree on the exact clips, redactions, provider, retention and spending cap before using any remote endpoint. The project scripts did not upload footage or purchase inference.
