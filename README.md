@@ -6,6 +6,10 @@ This is an assisted editing prototype, not a finished automatic movie generator.
 
 Working folder: `D:\External\B_ContentArchive\RideHighlights`. On this external volume Git cannot verify ownership. Run Git from this folder with `git -c safe.directory=D:/External/B_ContentArchive/RideHighlights status` rather than disabling that check globally.
 
+## Start here · chronological diary and short marking test
+
+On the configured PC, open **`story/Mark.html` first** to mark a single 8:13 excerpt without seeing suggestions. Press **M** for each moment worth including; save the JSON. Then open **`story/Review.html`** for all five June days. It combines both earlier lists in source order, including the hotel approach and newly inspected closing scenes. The older reviews remain independent. [Diary workflow, selection limits and rebuild](docs/diary.md).
+
 ## Missed moments · supplemental review
 
 Open **`recovery/Review.html`** for additions outside the June 17–21 deep shortlists. June 17–18 use visual evidence, camera motion and locally reviewed markers. June 19–21 use the cleaned estimated GPX alignments to find longer winding sections, changes in altitude and rolling acceleration as well as low-speed departures. The original edits and votes are separate. [What was missed, how to reproduce the searches, and Resolve handoff](notes/recovery.md).

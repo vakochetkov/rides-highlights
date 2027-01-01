@@ -6,7 +6,7 @@
 <div id="status"></div><div id="summary" class="muted"></div>
 <main><section><video id="player" controls playsinline preload="metadata"></video>
 <div class="row"><h2 id="headline"></h2><span id="clock"></span></div>
-<div class="row"><button id="play">Replay cut</button><button id="context">±30 s context</button><button id="prev">←</button><button id="next">Next · N</button><button id="keep">Keep · K</button><button id="skip">Skip · X</button><button id="inp">In · I</button><button id="out">Out · O</button><button id="reset">Reset</button></div>
+<div class="row"><button id="play">Replay cut</button><button id="context">±30 s context</button><button id="prev">←</button><button id="next">Next · N</button><button id="keep">Keep · K</button><button id="skip">Skip · X</button><button id="inp">In · I</button><button id="out">Out · O</button><button id="reset">Reset</button><!--SEQUENCE--></div>
 <div id="detail" class="muted"></div><div id="note"></div>
 <div class="row"><b>Compare on this road</b><label><input id="blind" type="checkbox"> Hide names</label><label><input id="near" type="checkbox"> Nearby ±45 s</label></div>
 <div class="muted" id="bounds"></div><div id="compare"></div>
@@ -29,19 +29,21 @@ const backup=()=>JSON.stringify({key,votes});try{const raw=localStorage.getItem(
 function save(){try{localStorage.setItem(key,backup())}catch{$('message').textContent='Storage unavailable. Back up votes.'}}
 function merged(){const rows=Object.entries(votes).filter(([k,x])=>k.startsWith(day.day+'/')&&x.n===1).map(([k,x])=>({...x,label:k.split('/')[1]})).sort((a,b)=>a.a-b.a);const result=[];for(const r of rows){const last=result.at(-1);if(last&&r.a<=last.b){last.b=Math.max(last.b,r.b);last.label+=' + '+r.label}else result.push(r)}return result}
 function stats(){const r=merged();$('stats').textContent=`${r.length} kept ranges · ${duration(r.reduce((s,x)=>s+x.b-x.a,0))}`;$('csv').disabled=!r.length}
-function subject(r){return data.subjects[r.method]||data.subjects[r.title.replace(/\?$/,'')]||'Touring'}
+function subject(r){return r.subject||data.subjects[r.method]||data.subjects[r.title.replace(/\?$/,'')]||'Touring'}
 function filter(){const tier=+$('tier').value,old=day.rows.filter(r=>r.tier===3);return day.rows.filter(r=>{
  const a=alternatives(r);return (tier===4?a.some(c=>state(c).n):tier===3?r.tier===3:r.tier<=tier)&&(!$('type').value||a.some(c=>subject(c)===$('type').value))&&(!$('method').value||a.some(c=>c.method===$('method').value))&&(!$('shared').checked||r.families>=2)&&(!$('fresh').checked||!old.some(p=>p.a<r.b&&p.b>r.a))})}
 function cards(){const list=$('list');list.replaceChildren();let total=0;for(const [i,r] of rows.entries()){
  const b=el('button',null,'card'+(r===current?' selected':'')),img=el('img');img.loading='lazy';img.src=day.day+'/'+r.thumb;img.alt='';b.append(img);
  const info=el('span'),seen=alternatives(r).map(x=>state(x).n),label=seen.includes(1)?'✓ ':seen.includes(-1)?'✕ ':'';
- info.append(el('b',label+short(r.a)+' · '+($('blind').checked?'Moment '+(i+1):r.title)),el('small',`${Math.round(r.b-r.a)}s · ${r.tier===3?'First pass':r.families+' evidence families'}${r.tier===0?' · shortlist':''}`));b.append(info);b.onclick=()=>choose(r,true);list.append(b);total+=r.b-r.a}
+ info.append(el('b',label+short(r.a)+' · '+($('blind').checked?'Moment '+(i+1):r.title)),el('small',`${Math.round(r.b-r.a)}s · ${data.story?($('blind').checked?'Diary':subject(r)):(r.tier===3?'First pass':r.families+' evidence families')}${r.tier===0&&!data.story?' · shortlist':''}`));b.append(info);b.onclick=()=>choose(r,true);list.append(b);total+=r.b-r.a}
  $('results').textContent=`${rows.length} moments`;$('count').textContent=duration(total)+' before merging';list.querySelector('.selected')?.scrollIntoView({block:'nearest'});stats()}
 function limits(){const s=state(cut);return [Math.max(s.a,current.left),Math.min(s.b,current.right)]}
-function tick(){if(!current)return;$('clock').textContent=stamp(current.origin+v.currentTime);if(stop!==null&&v.currentTime>=stop-.025&&!v.seeking){v.pause();stop=null}}
-v.ontimeupdate=tick;v.onplay=()=>{const step=()=>{tick();if(!v.paused)requestAnimationFrame(step)};requestAnimationFrame(step)};
+function finishCut(){v.pause();stop=null;const next=rows[rows.indexOf(current)+1];if(data.story&&$('auto').checked&&next)choose(next,true)}
+function tick(){if(!current)return;$('clock').textContent=stamp(current.origin+v.currentTime);if(stop!==null&&v.currentTime>=stop-.025&&!v.seeking)finishCut()}
+if(data.story){v.onended=()=>{if(current&&stop!==null&&v.ended)finishCut()};$('last').onclick=()=>{if(rows.length)choose(rows.at(-1),true)}}
+let playback=0;v.ontimeupdate=tick;v.onplay=()=>{const run=++playback;const step=()=>{if(run!==playback||v.paused)return;tick();if(!v.paused&&run===playback)requestAnimationFrame(step)};requestAnimationFrame(step)};
 function seek(a,b,play){const token=++waiting;v.pause();stop=null;const file=(day.base||day.day+'/')+current.file;
- const go=()=>{if(token!==waiting)return;v.currentTime=Math.max(0,a-current.origin);stop=b-current.origin;if(play)v.play().catch(()=>{})};
+ const go=()=>{if(token!==waiting)return;v.currentTime=Math.max(0,a-current.origin);stop=b-current.origin;if(play)v.play().catch(()=>{if(token===waiting)$('message').textContent='Press Play to continue.'})};
  if(file!==source){source=file;v.src=file}if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true})}
 function compare(){const box=$('compare');box.replaceChildren();const blind=$('blind').checked;
  choices=alternatives(current);if($('near').checked)for(const r of day.rows){if(r===current||Math.abs(r.t-current.t)>45)continue;for(const c of alternatives(r))if(c.a>=current.left&&c.b<=current.right&&!choices.some(x=>id(day,x)===id(day,c)))choices.push(c)}
@@ -65,7 +67,7 @@ $('play').onclick=()=>seek(...limits(),true);$('context').onclick=()=>{const [a,
 $('prev').onclick=()=>choose(rows[rows.indexOf(current)-1],true);$('next').onclick=()=>choose(rows[rows.indexOf(current)+1],true);
 for(const name of ['tier','method','type','fresh','shared'])$(name).onchange=render;$('blind').onchange=()=>{if($('blind').checked){$('method').value='';$('type').value=''}$('method').disabled=$('type').disabled=$('blind').checked;render()};$('near').onchange=()=>{if(current)choose(current)};
 function download(filename,body){const a=el('a');a.href=URL.createObjectURL(new Blob([body]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$('csv').onclick=()=>download(day.day+'-kept.csv',merged().map(r=>[r.a.toFixed(3),r.b.toFixed(3),r.label].join(',')).join('\r\n'));$('save').onclick=()=>download('June-/*RANGE*/-votes.json',backup());
+$('csv').onclick=()=>download(day.day+'-kept.csv',merged().map(r=>[r.a.toFixed(3),r.b.toFixed(3),r.label].join(',')).join('\r\n'));$('save').onclick=()=>download(data.backupName||'June-/*RANGE*/-votes.json',backup());
 $('load').onchange=async e=>{try{const f=e.target.files[0];if(f&&confirm('Replace this trip’s current votes?')){restore(await f.text());save();render()}}catch(err){$('message').textContent=String(err)}e.target.value=''};
 document.onkeydown=e=>{const action={k:'keep',x:'skip',n:'next',i:'inp',o:'out'}[e.key];if(action&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&e.target.tagName!=='SELECT'){e.preventDefault();$(action).click()}};
 for(const [k,m] of Object.entries(data.methods))$('method').append(new Option(m[0],k));for(const t of [...new Set(Object.values(data.subjects))].sort())$('type').append(new Option(t,t));$('status').textContent=data.status;changeDay(days[0]);
