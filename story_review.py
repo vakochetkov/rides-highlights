@@ -129,19 +129,25 @@ def day_report(day):
     return d
 
 
-def publish(days):
+def publish(days, destination=OUT, revision=False):
     methods={**METHODS,**{'extra-'+k:(v+' · supplement','extra') for k,v in RECOVERY.items() if k!='prior'},
              'anchor':('Inspected diary scene','story')}
     data=dict(days=days,methods=methods,story=True,subjects={c:c for c in CATEGORIES},key='ride-diary-202606-v1',
               sources={d['day']:d['seconds'] for d in days},backupName='June-diary-votes.json',
               status='Chronological diary · both earlier lists together, plus new choices. End jumps to the last visible cut. Separate votes here.')
     page=(ROOT/'trip.template.html').read_text(encoding='utf8')
+    if revision:
+        methods['revision']=('Reviewed sequence','story')
+        data.update(revision=True,key='ride-action-202606-v1',backupName='June-action-votes.json',
+                    status='★ New or revised sequences. Changes only filters playback, not the full diary CSV. The earlier diary and its votes are untouched.')
+        page=page.replace('<!--CHANGES-->','<label><input type="checkbox" id="changes"> ★ Changes only</label>')
+        page=page.replace('<!--LINKS-->','<a href="Sound.html">Sound checks ↗</a> <a href="../story/Review.html">Earlier diary ↗</a>')
     page=page.replace('/*RANGE*/','17–21').replace('Ride review','Ride diary').replace('Moment review','Ride diary')
     page=page.replace('<!--LINKS-->','<a href="Mark.html">Manual test ↗</a>').replace('<!--SEQUENCE-->','<button id="last">End</button><label><input type="checkbox" id="auto"> Play in order</label>')
     page=page.replace('<option value="2">All discoveries</option><option value="3">First pass</option>','').replace('Shortlist</option>','Diary</option>')
     page=page.replace('<label><input type="checkbox" id="fresh">','<label hidden><input type="checkbox" id="fresh">')
     page=page.replace('shortlisted ·','in diary ·').replace('Shortlist CSV','Diary CSV')
-    (OUT/'Review.html').write_text(page.replace('/*DATA*/',json.dumps(data,allow_nan=False).replace('<','\\u003c')),encoding='utf8')
+    (destination/'Review.html').write_text(page.replace('/*DATA*/',json.dumps(data,allow_nan=False).replace('<','\\u003c')),encoding='utf8')
 
 
 def marking_page():

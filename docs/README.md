@@ -1,6 +1,6 @@
 # RideHighlights project snapshot
 
-Current review: [chronological diary and short manual exercise](diary.md). Earlier recovery baseline: [fdbf5a4](https://github.com/vakochetkov/rides-highlights/commit/fdbf5a4) on `develop`. [Repository guide](../README.md) · [LosslessCut workflow and inference costs](losslesscut-and-inference.md)
+Current review: [action, continuity and audio](action.md). Prior [chronological diary and short manual exercise](diary.md). Earlier recovery baseline: [fdbf5a4](https://github.com/vakochetkov/rides-highlights/commit/fdbf5a4) on `develop`. [Repository guide](../README.md) · [LosslessCut workflow and inference costs](losslesscut-and-inference.md)
 
 **Current recommendation:** use the local detectors to find possible events, review them against continuous footage, then take the kept CSV into LosslessCut. Use a timeline editor only for shots needing more than cuts. [Filmora automation](losslesscut-and-inference.md#filmora-as-an-optional-finishing-editor) is unverified on the installed version. The rider tried Pegasus and judged the results similar, not worth the cost. Prioritize local selection.
 
@@ -12,7 +12,9 @@ From `D:\External\B_ContentArchive\RideHighlights`, open these files directly in
 
 | File | Use |
 |---|---|
-| `story/Mark.html` | Start here for the short June 21 personal marking exercise. No automatic proposals are displayed. |
+| `action/Review.html` | Current five-day revision. Filter to **★ Changes only** for additions and corrections. |
+| `action/Sound.html` | Listening copies and reference clips from June 17 and 21. |
+| `story/Mark.html` | Original June 21 personal marking exercise. No automatic proposals are displayed. |
 | `story/Review.html` | Main chronological diary: combined choices, additional scenes, per-day CSV/XML and sequential playback. |
 | `recovery/Review.html` | Prior supplement only by default. Switch days; compare New picks with Earlier shortlist. |
 | `approach/Review.html` | June 17–18 original deep selections, alternatives, extended pool and reels. |
@@ -64,7 +66,7 @@ The configured machine runs Windows, a Xeon E5-2690 v4, 64 GB RAM and an RX 6700
 
 ## Next decisions
 
-1. Collect the rider’s marks from `story/Mark.html` before revealing suggestions. Compare cue points and explicit intervals separately, with no inference of negative votes. Do not overwrite old selections.
+1. The first manual comparison has been made. Validate the new cut boundaries on unseen examples. Compare cue points and explicit intervals separately, with no inference of negative votes. Do not overwrite old selections.
 2. Make the event search reusable across arbitrary recordings. Separate stop and departure evidence from the strict moving-GPS filter. Group related phases while respecting recording gaps.
 3. Add a local feedback importer that preserves unmarked choices and groups duplicate footage. Compare on a held-out ride with a fixed review-time budget before adjusting selector weights.
 4. Test whether longer local scene context improves event discovery and cut boundaries before switching models. [Pegasus is not on the active plan](losslesscut-and-inference.md#paid-inference-decision). No paid endpoint, model subscription, editor plugin or cloud upload is required.
